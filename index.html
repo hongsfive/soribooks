@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리 곁에 살아가는 생태계의 보석들 - "야, 너도 들을 수 있어!"</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(to bottom, #f0f9ff, #f0fdf4, #eff6ff);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1152px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        
+        /* 헤더 */
+        .header {
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+        }
+        
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+        
+        .header-subtitle {
+            font-size: 0.875rem;
+            color: #4b5563;
+        }
+        
+        /* 버튼 */
+        .btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-family: inherit;
+        }
+        
+        .btn-primary {
+            background: #16a34a;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .btn-primary:hover {
+            background: #15803d;
+        }
+        
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #1f2937;
+        }
+        
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+        
+        /* 타이틀 섹션 */
+        .hero {
+            background: linear-gradient(to right, #4ade80, #3b82f6, #a855f7);
+            border-radius: 1.5rem;
+            padding: 3rem;
+            margin: 4rem 0;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 25px rgba(0,0,0,0.1);
+        }
+        
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.875rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .hero-description {
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* 애니메이션 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        /* 그리드 레이아웃 */
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .grid-3 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+        
+        .grid-4 {
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+        
+        /* 카드 */
+        .card {
+            border-radius: 1rem;
+            padding: 2rem;
+            transition: all 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px rgba(0,0,0,0.15);
+        }
+        
+        .card-border {
+            border: 4px solid;
+        }
+        
+        /* 동물 카드 */
+        .animal-card {
+            border-radius: 1rem;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: 3px solid #d1d5db;
+            text-align: center;
+        }
+        
+        .animal-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 25px rgba(0,0,0,0.15);
+        }
+        
+        .animal-icon {
+            font-size: 4.5rem;
+            margin-bottom: 1rem;
+            transition: transform 0.3s;
+        }
+        
+        .animal-card:hover .animal-icon {
+            transform: scale(1.1);
+        }
+        
+        .animal-name {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+        
+        .animal-category {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.75rem;
+        }
+        
+        .animal-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            color: #16a34a;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        /* 색상 클래스 */
+        .bg-green-100 { background: #dcfce7; }
+        .bg-blue-100 { background: #dbeafe; }
+        .bg-orange-100 { background: #ffedd5; }
+        .bg-purple-100 { background: #f3e8ff; }
+        .bg-pink-100 { background: #fce7f3; }
+        .bg-amber-100 { background: #fef3c7; }
+        .bg-yellow-100 { background: #fef9c3; }
+        .bg-red-100 { background: #fee2e2; }
+        .bg-emerald-100 { background: #d1fae5; }
+        .bg-lime-100 { background: #ecfccb; }
+        .bg-slate-100 { background: #f1f5f9; }
+        
+        .border-green-400 { border-color: #4ade80; }
+        .border-blue-400 { border-color: #60a5fa; }
+        .border-orange-400 { border-color: #fb923c; }
+        
+        /* 섹션 */
+        .section {
+            margin: 3rem 0;
+        }
+        
+        .section-title {
+            font-size: 2.25rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1rem;
+            color: #1f2937;
+        }
+        
+        .section-subtitle {
+            font-size: 1.125rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: #4b5563;
+        }
+        
+        /* 푸터 */
+        .footer {
+            background: linear-gradient(to right, #065f46, #1e40af);
+            color: white;
+            padding: 3rem 0;
+            margin-top: 4rem;
+        }
+        
+        .footer-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            text-align: center;
+            margin-top: 2rem;
+        }
+        
+        .footer-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+        }
+        
+        .footer-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        /* 상세 페이지 */
+        .detail-intro {
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 4px solid #d1d5db;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+        
+        .detail-icon {
+            font-size: 4.5rem;
+        }
+        
+        .detail-section {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+        }
+        
+        .detail-section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            margin-top: 1rem;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .qa-item {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .qa-question {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #2563eb;
+            margin-bottom: 0.75rem;
+        }
+        
+        .qa-answer {
+            line-height: 1.75;
+            color: #374151;
+            padding-left: 1rem;
+            border-left: 4px solid #4ade80;
+        }
+        
+        .mission-section {
+            background: linear-gradient(to right, #a855f7, #ec4899, #fb923c);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 20px 25px rgba(0,0,0,0.15);
+        }
+        
+        .mission-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            color: white;
+        }
+        
+        .mission-content {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .quiz-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .quiz-btn {
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-family: inherit;
+            font-size: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .quiz-btn-unselected {
+            background: white;
+            color: #1f2937;
+        }
+        
+        .quiz-btn-selected {
+            background: #22c55e;
+            color: white;
+        }
+        
+        .quiz-btn:hover {
+            background: #dcfce7;
+        }
+        
+        .quiz-btn-selected:hover {
+            background: #16a34a;
+        }
+        
+        /* 다크모드 */
+        .dark-mode {
+            background: #111827;
+        }
+        
+        .dark-mode .detail-section {
+            background: #1f2937;
+            color: white;
+        }
+        
+        .dark-mode .qa-item {
+            background: #1f2937;
+        }
+        
+        .dark-mode .qa-question {
+            color: #60a5fa;
+        }
+        
+        .dark-mode .qa-answer {
+            color: #d1d5db;
+        }
+        
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2rem; }
+            .hero-subtitle { font-size: 1.5rem; }
+            .section-title { font-size: 1.75rem; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script>
+        const { createElement: h, useState, useEffect } = React;
+        const { createRoot } = ReactDOM;
+
+        // SVG 아이콘 컴포넌트들
+        function Volume2({ size = 24, color = "currentColor" }) {
+            return h('svg', { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: color, strokeWidth: "2" },
+                h('polygon', { points: "11 5 6 9 2 9 2 15 6 15 11 19 11 5" }),
+                h('path', { d: "M15.54 8.46a5 5 0 0 1 0 7.07" }),
+                h('path', { d: "M19.07 4.93a10 10 0 0 1 0 14.14" })
+            );
+        }
+
+        function Play({ size = 24 }) {
+            return h('svg', { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" },
+                h('polygon', { points: "5 3 19 12 5 21 5 3" })
+            );
+        }
+
+        function ChevronRight({ size = 24, className = "" }) {
+            return h('svg', { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", className },
+                h('polyline', { points: "9 18 15 12 9 6" })
+            );
+        }
+
+        function BookOpen({ size = 24 }) {
+            return h('svg', { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" },
+                h('path', { d: "M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" }),
+                h('path', { d: "M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" })
+            );
+        }
+
+        function Leaf({ size = 24 }) {
+            return h('svg', { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" },
+                h('path', { d: "M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" }),
+                h('path', { d: "M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" })
+            );
+        }
+
+        function Wind({ size = 24 }) {
+            return h('svg', { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" },
+                h('path', { d: "M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2" })
+            );
+        }
+
+        function Users({ size = 24 }) {
+            return h('svg', { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" },
+                h('path', { d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" }),
+                h('circle', { cx: "9", cy: "7", r: "4" }),
+                h('path', { d: "M22 21v-2a4 4 0 0 0-3-3.87" }),
+                h('path', { d: "M16 3.13a4 4 0 0 1 0 7.75" })
+            );
+        }
+
+        function Award({ size = 24 }) {
+            return h('svg', { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" },
+                h('circle', { cx: "12", cy: "8", r: "6" }),
+                h('path', { d: "M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" })
+            );
+        }
+
+        function Sparkles({ size = 24 }) {
+            return h('svg', { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" },
+                h('path', { d: "m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" })
+            );
+        }
+
+        function Music({ size = 24 }) {
+            return h('svg', { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" },
+                h('path', { d: "M9 18V5l12-2v13" }),
+                h('circle', { cx: "6", cy: "18", r: "3" }),
+                h('circle', { cx: "18", cy: "16", r: "3" })
+            );
+        }
+
+        function Moon({ size = 24 }) {
+            return h('svg', { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" },
+                h('path', { d: "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" })
+            );
+        }
+
+        function Sun({ size = 24 }) {
+            return h('svg', { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" },
+                h('circle', { cx: "12", cy: "12", r: "4" }),
+                h('path', { d: "M12 2v2M12 20v2m-7.07-2.93 1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2m-2.93 7.07-1.41-1.41M6.34 6.34 4.93 4.93" })
+            );
+        }
+
+        // 유튜브 ID 추출
+        function getYouTubeId(url) {
+            const match = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([^&\n?#]+)/);
+            return match ? match[1] : null;
+        }
+
+        // 메인 앱
+        function App() {
+            const [selectedAnimal, setSelectedAnimal] = useState(null);
+
+            useEffect(() => {
+                window.scrollTo(0, 0);
+            }, [selectedAnimal]);
+
+            const animals = [
+                { id: 'deer', name: '고라니와 노루', category: '포유류', icon: '🦌', color: 'bg-amber-100' },
+                { id: 'longtailed', name: '오목눈이', category: '조류', icon: '🐦', color: 'bg-pink-100' },
+                { id: 'tit', name: '박새', category: '조류', icon: '🐦', color: 'bg-yellow-100' },
+                { id: 'woodpecker', name: '딱따구리', category: '조류', icon: '🪶', color: 'bg-red-100' },
+                { id: 'kingfisher', name: '물총새', category: '조류', icon: '🐦', color: 'bg-blue-100' },
+                { id: 'owl', name: '소쩍새와 친구들', category: '조류', icon: '🦉', color: 'bg-purple-100' },
+                { id: 'warbler', name: '개개비', category: '조류', icon: '🐦', color: 'bg-green-100' },
+                { id: 'cicada', name: '매미', category: '곤충', icon: '🐛', color: 'bg-orange-100' },
+                { id: 'frog', name: '개구리와 맹꽁이', category: '양서류', icon: '🐸', color: 'bg-emerald-100' },
+                { id: 'cricket', name: '풀벌레 4총사', category: '곤충', icon: '🦗', color: 'bg-lime-100' },
+                { id: 'flycatcher', name: '딱새', category: '조류', icon: '🐦', color: 'bg-slate-100' }
+            ];
+
+            if (selectedAnimal) {
+                return h(AnimalDetailPage, { animal: selectedAnimal, onBack: () => setSelectedAnimal(null) });
+            }
+
+            return h('div', null,
+                h('header', { className: 'header' },
+                    h('div', { className: 'container header-content' },
+                        h('div', { className: 'header-logo' },
+                            h(Volume2, { size: 32, color: "#16a34a" }),
+                            h('div', null,
+                                h('h1', { className: 'header-title' }, '생태계의 보석들'),
+                                h('p', { className: 'header-subtitle' }, '"야, 너도 들을 수 있어!"')
+                            )
+                        ),
+                        h('button', { className: 'btn btn-primary' },
+                            h(BookOpen, { size: 20 }),
+                            '교재 소개'
+                        )
+                    )
+                ),
+                h('main', null,
+                    h('div', { className: 'container' },
+                        h('div', { className: 'hero' },
+                            h('h2', { className: 'hero-title' }, '🌿 우리 곁에 살아가는 생태계의 보석들 🌿'),
+                            h('p', { className: 'hero-subtitle' }, '"야, 너도 들을 수 있어!"'),
+                            h('div', { className: 'hero-description' },
+                                h(Music, { size: 24 }),
+                                h('span', null, '소리로 만나는 11가지 생명 이야기'),
+                                h(Sparkles, { size: 24 })
+                            )
+                        ),
+                        h('section', { className: 'section' },
+                            h('h2', { className: 'section-title' }, '🌍 지구의 세 가지 소리'),
+                            h('p', { className: 'section-subtitle' }, '우리 주변의 모든 소리는 세 가지로 나눌 수 있어요'),
+                            h('div', { className: 'grid grid-3' },
+                                h(SoundTypeCard, { icon: h(Leaf, { size: 48 }), title: '생명의 소리', subtitle: 'Biophony', description: '새들이 지저귀고, 개구리가 노래하고, 곤충들이 연주하는 소리!', emoji: '🌱', color: 'bg-green-100', borderColor: 'border-green-400' }),
+                                h(SoundTypeCard, { icon: h(Wind, { size: 48 }), title: '지구의 소리', subtitle: 'Geophony', description: '쏴아- 파도 소리, 주룩주룩- 비 소리, 휘이익- 바람 소리.', emoji: '🌊', color: 'bg-blue-100', borderColor: 'border-blue-400' }),
+                                h(SoundTypeCard, { icon: h(Users, { size: 48 }), title: '인간의 소리', subtitle: 'Anthrophony', description: '빵빵- 자동차 소리, 쿵쿵- 공사장 소리, 시끌벅적 우리들 소리.', emoji: '🏙️', color: 'bg-orange-100', borderColor: 'border-orange-400' })
+                            )
+                        ),
+                        h('section', { className: 'section' },
+                            h('h2', { className: 'section-title' }, '🎯 왜 우리는 \'소리\'에 귀를 기울여야 할까?'),
+                            h('p', { className: 'section-subtitle' }, '소리를 통해 보이지 않는 세계를 탐험해요'),
+                            h('div', { className: 'grid grid-3' },
+                                h(LearningGoalCard, { number: '1', title: '보이지 않아도 들을 수 있어요', example: '개개비는 갈대밭에 숨어서 잘 안 보이지만, 소리로 찾을 수 있어요!', icon: '👂', color: 'bg-purple-100' }),
+                                h(LearningGoalCard, { number: '2', title: '소리로 친구를 구별할 수 있어요', example: '고라니와 노루는 비슷하게 생겼지만, 울음소리는 완전히 달라요!', icon: '🔊', color: 'bg-pink-100' }),
+                                h(LearningGoalCard, { number: '3', title: '소리에는 다양한 의미가 담겨 있어요', example: '박새는 12가지 이상의 다른 소리로 친구들과 대화해요!', icon: '💬', color: 'bg-amber-100' })
+                            )
+                        ),
+                        h('section', { className: 'section' },
+                            h('h2', { className: 'section-title' }, '🎵 소리 친구들을 만나볼까?'),
+                            h('p', { className: 'section-subtitle' }, '각 친구를 클릭하면 특별한 소리를 들을 수 있어요'),
+                            h('div', { className: 'grid grid-4' },
+                                ...animals.map(animal =>
+                                    h(AnimalCard, { key: animal.id, animal, onClick: () => setSelectedAnimal(animal) })
+                                )
+                            )
+                        )
+                    )
+                ),
+                h('footer', { className: 'footer' },
+                    h('div', { className: 'container' },
+                        h('div', { style: { textAlign: 'center', marginBottom: '2rem' } },
+                            h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', marginBottom: '1rem' } },
+                                h(Volume2, { size: 32, color: "white" }),
+                                h('h3', { className: 'footer-title' }, '생태계 소리 탐험가가 되어보세요!')
+                            ),
+                            h('p', { style: { fontSize: '1.125rem', opacity: 0.9 } }, '교재와 함께하면 더욱 재미있어요')
+                        ),
+                        h('div', { className: 'footer-grid' },
+                            h('div', { className: 'footer-card' },
+                                h('div', { className: 'footer-icon' }, '📚'),
+                                h('h4', { style: { fontWeight: '700', marginBottom: '0.5rem' } }, '교재'),
+                                h('p', { style: { fontSize: '0.875rem', opacity: 0.9 } }, '알록달록 그림과 함께하는 생태 이야기')
+                            ),
+                            h('div', { className: 'footer-card' },
+                                h('div', { className: 'footer-icon' }, '👩‍🏫'),
+                                h('h4', { style: { fontWeight: '700', marginBottom: '0.5rem' } }, '교안'),
+                                h('p', { style: { fontSize: '0.875rem', opacity: 0.9 } }, '선생님과 부모님을 위한 활동 가이드')
+                            ),
+                            h('div', { className: 'footer-card' },
+                                h('div', { className: 'footer-icon' }, '🌐'),
+                                h('h4', { style: { fontWeight: '700', marginBottom: '0.5rem' } }, '웹사이트'),
+                                h('p', { style: { fontSize: '0.875rem', opacity: 0.9 } }, '생생한 소리와 영상 자료')
+                            )
+                        ),
+                        h('div', { style: { textAlign: 'center', marginTop: '2rem', fontSize: '0.875rem', opacity: 0.75 } },
+                            h('p', null, '© 2024 생태계의 보석들 프로젝트. 초등학생을 위한 생태 교육 플랫폼')
+                        )
+                    )
+                )
+            );
+        }
+
+        function SoundTypeCard({ icon, title, subtitle, description, emoji, color, borderColor }) {
+            return h('div', { className: `card card-border ${color} ${borderColor}` },
+                h('div', { style: { display: 'flex', justifyContent: 'center', marginBottom: '1rem', color: '#374151' } }, icon),
+                h('div', { style: { textAlign: 'center', marginBottom: '0.5rem', fontSize: '3rem' } }, emoji),
+                h('h3', { style: { fontSize: '1.5rem', fontWeight: '700', textAlign: 'center', marginBottom: '0.5rem', color: '#1f2937' } }, title),
+                h('p', { style: { fontSize: '0.875rem', textAlign: 'center', marginBottom: '1rem', color: '#4b5563', fontWeight: '600' } }, subtitle),
+                h('p', { style: { color: '#374151', textAlign: 'center', lineHeight: '1.75' } }, description)
+            );
+        }
+
+        function LearningGoalCard({ number, title, example, icon, color }) {
+            return h('div', { className: `card ${color}`, style: { border: '2px solid #e5e7eb' } },
+                h('div', { style: { display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' } },
+                    h('div', { style: { width: '4rem', height: '4rem', background: 'white', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.875rem', fontWeight: '700', color: '#1f2937', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' } }, number),
+                    h('div', { style: { fontSize: '2.5rem' } }, icon)
+                ),
+                h('h3', { style: { fontSize: '1.25rem', fontWeight: '700', color: '#1f2937', marginBottom: '1rem' } }, title),
+                h('p', { style: { color: '#374151', lineHeight: '1.75' } }, example)
+            );
+        }
+
+        function AnimalCard({ animal, onClick }) {
+            return h('div', { className: `animal-card ${animal.color}`, onClick },
+                h('div', { className: 'animal-icon' }, animal.icon),
+                h('h3', { className: 'animal-name' }, animal.name),
+                h('p', { className: 'animal-category' }, animal.category),
+                h('div', { className: 'animal-link' },
+                    h(Play, { size: 16 }),
+                    h('span', null, '들어보기'),
+                    h(ChevronRight, { size: 16 })
+                )
+            );
+        }
+
+        function AnimalDetailPage({ animal, onBack }) {
+            const [darkMode, setDarkMode] = useState(false);
+            const [quizAnswer, setQuizAnswer] = useState(null);
+
+            useEffect(() => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, []);
+
+            const animalData = {
+                deer: {
+                    intro: '"안녕? 우린 사슴처럼 생겼지만... \'멍멍!\' 하고 개처럼 짖는 고라니(나)와 노루(친구)야!"',
+                    videos: [
+                        { url: 'https://www.youtube.com/shorts/WOpj9r3xtlg', label: '고라니 울음소리', icon: '🦌' },
+                        { url: 'https://www.youtube.com/watch?v=nqeoMmvbMxg', label: '고라니 울음소리 (전체)', icon: '🦌' },
+                        { url: 'https://www.youtube.com/shorts/7H2XN64pM9E', label: '노루 울음소리', icon: '🦌' }
+                    ],
+                    qa: [{ q: '정말 개가 짖는 소리 같아! 왜 그렇게 울어?', a: '우리는 뿔 대신 소리로 싸우거든! "여긴 내 구역이야! 오지 마!" 하고 크게 짖어서 무서운 척하는 거야.' }],
+                    ecology: { title: '우린 비슷해 보이지만 달라!', facts: [{ label: '고라니', text: '무시무시한 송곳니가 있지만 뿔은 없어요', emoji: '🦷' }, { label: '노루', text: '멋진 뿔이 있지만 송곳니는 없어요', emoji: '🦌' }] },
+                    mission: '비디오 1번과 3번 소리를 다시 듣고, 어떤 소리가 고라니인지, 노루인지 맞혀볼래?',
+                    quiz: true
+                },
+                longtailed: {
+                    intro: '"뱁새? 아니야! 나는 하얗고 동그란 솜뭉치, 오목눈이야!"',
+                    videos: [{ url: 'https://www.youtube.com/watch?v=TRFN1ilsfw8', label: '오목눈이 가족의 둥지 생활', icon: '🐦' }],
+                    qa: [{ q: '너희는 왜 항상 떼로 몰려다니면서 시끄럽게 울어?', a: '우리는 겁이 많아서 혼자 다니면 무서워. "나 여기 있어!", "위험해!" 하고 계속 소리를 주고받으면서 함께 다녀야 안심이 되거든.' }],
+                    ecology: { title: '우리는 다 함께 아기를 돌봐!', facts: [{ text: '엄마 아빠뿐만 아니라 이모, 삼촌까지 다 같이 새끼들을 돌봐주는 공동 육아의 달인이에요!', emoji: '👨‍👩‍👧‍👦' }] },
+                    mission: '비디오를 자세히 봐봐! 엄마 새가 먹이를 물고 오자 새끼 새들이 아우성치지? 새끼가 모두 몇 마리인지 세어볼까?'
+                },
+                kingfisher: {
+                    intro: '"파란 보석이 휙-! 하고 물속으로! 나는 물고기 사냥의 명사수, 물총새야!"',
+                    videos: [
+                        { url: 'https://www.youtube.com/shorts/56uMwNLv1pI', label: '물총새 사냥 순간', icon: '💧' },
+                        { url: 'https://www.youtube.com/watch?v=N0B-WPAN6Fg', label: '물총새의 예술 같은 사냥', icon: '🐦' }
+                    ],
+                    qa: [{ q: '냇가에서 "퐁!" 하는 돌 던지는 소리가 들리던데?', a: '맞아! 그게 바로 나야! 청계천 같은 냇가에서 "퐁!" 하고 소리가 나면, 사실은 내가 물고기를 잡으려고 물속으로 다이빙하는 소리일지도 몰라!' }],
+                    ecology: { title: '나는 물고기 사냥의 명사수!', facts: [{ text: '물고기를 잡으려고 물속으로 뛰어들 때, 눈을 보호하는 투명한 막이 있어요!', emoji: '👁️' }, { text: '부리 색으로 암수를 구별할 수 있어요. 아랫부리까지 까만색이면 수컷, 빨간색이면 암컷!', emoji: '🎨' }] },
+                    mission: '비디오에서 내가 "퐁!" 하고 물에 뛰어들어 사냥에 성공하는 데까지 몇 초나 걸리는지 시간을 재어볼까?'
+                },
+                cicada: {
+                    intro: '"맴맴~! 찌이이-! 여름은 바로 나의 계절! 나는 매미야!"',
+                    videos: [{ url: 'https://www.youtube.com/watch?v=uWIdfWpyIDc', label: '참매미, 말매미, 꽃매미', icon: '🐛' }],
+                    qa: [
+                        { q: '여름에 왜 그렇게 시끄럽게 울어?', a: '우리가 땅 위에서 어른으로 살 수 있는 시간은 아주 짧아. 그래서 이 짧은 여름 동안 "사랑해!" 하고 짝을 찾기 위해 온 힘을 다해 우는 거야.' },
+                        { q: '근데 요즘 밤에도 우는 매미는 누구야?', a: '아, 그건 말매미 친구야. 도시의 불빛이 너무 밝아서, 밤을 낮으로 착각하고 계속 우는 거래. 조금 헷갈리나 봐.' }
+                    ],
+                    ecology: { title: '꽃매미는 왜 조용할까?', facts: [{ text: '알록달록한 꽃매미는 우리와 달리 소리를 내어 울지 못해요. 대신 나무 즙을 빨아먹고 살아요.', emoji: '🦋' }] },
+                    mission: '비디오를 보고, 참매미와 말매미의 소리 차이를 구별해볼까?'
+                },
+                tit: {
+                    intro: '"나는 도시에서도, 숲에서도 만날 수 있는 똘똘이, 박새야!"',
+                    videos: [],
+                    qa: [{ q: '소리가 엄청 많네? 왜 이렇게 다르게 울어?', a: '나는 언어의 천재거든! 친구를 부를 때, "안녕!" 인사할 때, "위험해!" 하고 알릴 때 내는 소리가 다 달라. 무려 12가지 이상의 소리를 낼 수 있어!' }],
+                    ecology: { title: '나는 곤충 병정이야!', facts: [{ text: '봄이 되면 나무에 붙은 해로운 벌레들을 냠냠 먹어 치워서, 나무가 아프지 않게 도와주는 고마운 새랍니다!', emoji: '🐛' }] },
+                    mission: '주변에서 박새 소리를 들어보고, 어떤 상황에서 어떤 소리를 내는지 관찰해볼까?'
+                },
+                woodpecker: {
+                    intro: '"두두두두-! 숲속에 울려 퍼지는 망치 소리! 숲속의 의사, 딱따구리야!"',
+                    videos: [],
+                    qa: [{ q: '"두두두두-" 하는 건 너의 노래 소리야?', a: '땡! 그건 내 "목소리"가 아니라, "부리"로 나무를 두드려서 내는 소리야! 이걸 드러밍이라고 해. 밥(벌레)을 찾거나, "여긴 내 땅이야!" 하고 알리는 신호지.' }],
+                    ecology: { title: '어떻게 그렇게 세게 쪼아도 머리가 안 아파?', facts: [{ text: '머리뼈가 아주 특별한 스펀지 구조로 되어 있어서, 아무리 세게 쪼아도 충격을 싹~ 흡수해 줘서 괜찮아요!', emoji: '🧠' }] },
+                    mission: '숲에 가서 "두두두" 소리가 들리는지 귀 기울여보자!'
+                },
+                owl: {
+                    intro: '"소쩍! 소쩍! / 부-! 후-! 캄캄한 밤을 지키는 파수꾼, 우리는 올빼미과 친구들이야!"',
+                    videos: [],
+                    qa: [
+                        { q: '너희는 왜 낮에는 조용하고 밤에만 울어?', a: '우리는 해가 지면 활동하는 야행성이거든! 캄캄한 밤에는 소리가 멀리까지 퍼져서, 친구를 부르거나 "여긴 내 구역이야!"라고 알리기 아주 좋아.' },
+                        { q: '"소쩍" 하고 울면 정말 솥이 적어져?', a: '옛날 사람들은 내가 "소쩍! 소쩍!" 하고 울면, "솥이 적다(밥이 부족하다)"고 걱정했대. 하지만 "소~ 풍년!" 하고 들리면 풍년이 든다고 좋아하기도 했어. 신기하지?' }
+                    ],
+                    ecology: { title: '우리는 소리 없이 나는 사냥꾼!', facts: [{ text: '깃털 가장자리에 부드러운 솜털이 있어서, 날갯짓 소리가 전혀 나지 않아요. 그래서 먹잇감이 우리가 다가오는 걸 전혀 모르죠!', emoji: '🪶' }] },
+                    mission: '자, 이제 불 끄고 눈을 감아봐! 밤에 "소쩍! 소쩍!" 소리가 들리는지 찾아보자!',
+                    specialMode: 'dark'
+                },
+                warbler: {
+                    intro: '"개! 개! 개! 삐! 삐! 삐! 시끄럽다고? 내 이름은 개개비야!"',
+                    videos: [],
+                    qa: [{ q: '혹시 네 이름이 개개비인 이유가... 울음소리 때문이야?', a: '딩동댕! 바로 그거야! "개, 개, 개, 삐, 삐, 삐" 하고 운다고 해서 개개비라는 이름이 붙었대. 내 이름, 참 쉽지?' }],
+                    ecology: { title: '나는 갈대밭의 건축가!', facts: [{ text: '땅 위에는 거의 내려가지 않아요. 대신 갈대 줄기 사이에 여러 가지 풀을 엮어서, 물에 젖지 않는 높이에 밥그릇 모양으로 멋진 둥지를 짓죠!', emoji: '🏗️' }] },
+                    mission: '여름에 냇가나 호숫가 갈대밭에 가서, 눈을 감고 "개! 개! 삐! 삐!" 소리가 들리는지 찾아보자!'
+                },
+                frog: {
+                    intro: '"개굴! 개굴! / 맹-! 꽁-! 쏴아아~ 비 오는 날은 우리가 주인공!"',
+                    videos: [],
+                    qa: [{ q: '너희도 이름이 울음소리에서 나왔어?', a: '딩동댕! 특히 나(맹꽁이)는 "맹!" 하고 한 친구가 울면, 다른 친구가 "꽁!" 하고 대답해서 맹꽁이야!' }],
+                    ecology: { title: '우리는 변신의 천재!', facts: [{ text: '어릴 때 물속에서 올챙이로 살다가, 다리가 쑥~ 꼬리가 쏙~ 사라지면서 육지로 올라오는 변신을 해요!', emoji: '🪄' }] },
+                    mission: '비 오는 날 "개굴" 소리와 "맹꽁" 소리를 찾아보자!'
+                },
+                cricket: {
+                    intro: '"쓰르륵~ 찌르르~ 링링링~ 가을밤의 연주회에 온 걸 환영해! 우리는 풀벌레 4총사야!"',
+                    videos: [],
+                    qa: [{ q: '너희는 입으로 우는 게 아니라고?', a: '맞아! 우리는 입이 아니라 날개로 노래해! 앞날개에 있는 줄과 톱니를 서로 비벼서 "쓰르륵~ 링링~" 하고 멋진 소리를 내는 거야!' }],
+                    ecology: { title: '우리의 연주회는 왜 가을에 열릴까?', facts: [{ text: '여름 내내 자라서 가을에 어른이 되거든요. 어른이 된 수컷들만 날개를 비벼 노래할 수 있어요.', emoji: '🍂' }] },
+                    mission: '가을밤에 풀벌레 소리를 들어보자! 어떤 친구의 소리인지 맞혀볼래?'
+                },
+                flycatcher: {
+                    intro: '"안녕! 나는 너희 집 창문 앞, 아파트 화단, 심지어 컨테이너 박스에도 둥지를 트는 너의 이웃, 딱새야!"',
+                    videos: [],
+                    qa: [{ q: '왜 이름이 딱새야?', a: '내가 "딱! 딱!" 하고 마치 돌멩이 두 개를 부딪히는 것 같은 소리를 낸다고 해서 붙은 이름이야. 내 소리, 멋지지?' }],
+                    ecology: { title: '사람이 살아도 괜찮아!', facts: [{ text: '사람들을 별로 무서워하지 않아요. 그래서 너희 집 근처 화분이나 에어컨 실외기에도 둥지를 만들고 새끼를 키우곤 해요.', emoji: '🏠' }] },
+                    mission: '학교나 아파트 화단을 지날 때, "딱! 딱!" 하고 돌 부딪히는 소리가 들리는지 귀 기울여봐!'
+                }
+            };
+
+            const data = animalData[animal.id] || animalData.deer;
+
+            return h('div', { className: darkMode && data.specialMode === 'dark' ? 'dark-mode' : '' },
+                h('header', { className: 'header' },
+                    h('div', { className: 'container header-content' },
+                        h('button', { className: 'btn btn-secondary', onClick: onBack },
+                            h(ChevronRight, { size: 20, className: 'rotate-180' }),
+                            '돌아가기'
+                        ),
+                        h('div', { style: { display: 'flex', alignItems: 'center', gap: '0.75rem' } },
+                            h('span', { style: { fontSize: '2.5rem' } }, animal.icon),
+                            h('h1', { className: 'header-title' }, animal.name)
+                        ),
+                        data.specialMode === 'dark' && h('button', { className: 'btn', style: { background: '#9333ea', color: 'white' }, onClick: () => setDarkMode(!darkMode) },
+                            darkMode ? h(Sun, { size: 20 }) : h(Moon, { size: 20 }),
+                            darkMode ? '밝게' : '밤 모드'
+                        )
+                    )
+                ),
+                h('div', { className: 'container', style: { paddingTop: '3rem', paddingBottom: '3rem' } },
+                    h('div', { className: `detail-intro ${animal.color}` },
+                        h('span', { className: 'detail-icon float-animation' }, animal.icon),
+                        h('div', { style: { flex: 1 } },
+                            h('h2', { style: { fontSize: '1.5rem', fontWeight: '700', color: '#1f2937', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' } },
+                                h('span', null, '👋'),
+                                '자기소개'
+                            ),
+                            h('p', { style: { fontSize: '1.25rem', color: '#374151', lineHeight: '1.75', fontWeight: '500' } }, data.intro)
+                        )
+                    ),
+                    data.videos && data.videos.length > 0 && h('div', { className: 'detail-section' },
+                        h('h2', { className: 'detail-section-title' },
+                            h(Volume2, { size: 32, color: "#16a34a" }),
+                            '소리 갤러리'
+                        ),
+                        ...data.videos.map((video, idx) => {
+                            const videoId = getYouTubeId(video.url);
+                            return h('div', { key: idx, style: { marginBottom: '1.5rem', background: '#f9fafb', padding: '1rem', borderRadius: '0.75rem' } },
+                                h('div', { style: { display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' } },
+                                    h('span', { style: { fontSize: '1.875rem' } }, video.icon),
+                                    h('div', null,
+                                        h('span', { style: { fontWeight: '700', color: '#1f2937' } }, `비디오 ${idx + 1}: `),
+                                        h('span', { style: { color: '#374151' } }, video.label)
+                                    )
+                                ),
+                                videoId && h('div', { className: 'video-container' },
+                                    h('iframe', {
+                                        width: "100%",
+                                        height: "100%",
+                                        src: `https://www.youtube.com/embed/${videoId}`,
+                                        title: video.label,
+                                        frameBorder: "0",
+                                        allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+                                        allowFullScreen: true
+                                    })
+                                )
+                            );
+                        })
+                    ),
+                    h('div', { style: { background: darkMode && data.specialMode === 'dark' ? '#1e3a8a' : '#eff6ff', borderRadius: '1rem', padding: '2rem', marginBottom: '2rem', border: '2px solid #bfdbfe', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' } },
+                        h('h2', { className: 'detail-section-title', style: { color: darkMode && data.specialMode === 'dark' ? 'white' : '#1f2937' } }, '💬 소리 분석 (Q&A)'),
+                        ...data.qa.map((item, idx) =>
+                            h('div', { key: idx, className: 'qa-item' },
+                                h('p', { className: 'qa-question' }, `Q. ${item.q}`),
+                                h('p', { className: 'qa-answer' }, item.a)
+                            )
+                        )
+                    ),
+                    h('div', { style: { background: darkMode && data.specialMode === 'dark' ? '#065f46' : '#f0fdf4', borderRadius: '1rem', padding: '2rem', marginBottom: '2rem', border: '2px solid #bbf7d0', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' } },
+                        h('h2', { className: 'detail-section-title', style: { color: darkMode && data.specialMode === 'dark' ? 'white' : '#1f2937' } }, '🔍 생태 탐구'),
+                        h('h3', { style: { fontSize: '1.25rem', fontWeight: '700', color: darkMode && data.specialMode === 'dark' ? '#4ade80' : '#15803d', marginBottom: '1rem' } }, data.ecology.title),
+                        ...data.ecology.facts.map((fact, idx) =>
+                            h('div', { key: idx, style: { background: darkMode && data.specialMode === 'dark' ? '#1f2937' : 'white', borderRadius: '0.5rem', padding: '1.25rem', marginBottom: '0.75rem', boxShadow: '0 2px 4px rgba(0,0,0,0.1)', display: 'flex', gap: '0.75rem', alignItems: 'flex-start' } },
+                                fact.emoji && h('span', { style: { fontSize: '1.875rem' } }, fact.emoji),
+                                h('div', { style: { flex: 1 } },
+                                    fact.label && h('span', { style: { fontWeight: '700', color: '#16a34a' } }, `${fact.label}: `),
+                                    h('span', { style: { color: darkMode && data.specialMode === 'dark' ? '#d1d5db' : '#374151' } }, fact.text)
+                                )
+                            )
+                        )
+                    ),
+                    h('div', { className: 'mission-section' },
+                        h('div', { className: 'mission-header' },
+                            h(Award, { size: 36 }),
+                            h('h2', { style: { fontSize: '1.875rem', fontWeight: '700' } }, '소리 탐험가의 미션!'),
+                            h(Sparkles, { size: 32 })
+                        ),
+                        h('div', { className: 'mission-content' },
+                            h('p', { style: { fontSize: '1.125rem', color: '#374151', lineHeight: '1.75', fontWeight: '500' } }, data.mission)
+                        ),
+                        data.quiz && h('div', { className: 'quiz-buttons' },
+                            h('button', { className: quizAnswer === 'A' ? 'quiz-btn quiz-btn-selected' : 'quiz-btn quiz-btn-unselected', onClick: () => setQuizAnswer('A') }, 'A. 고라니'),
+                            h('button', { className: quizAnswer === 'B' ? 'quiz-btn quiz-btn-selected' : 'quiz-btn quiz-btn-unselected', onClick: () => setQuizAnswer('B') }, 'B. 노루')
+                        )
+                    )
+                )
+            );
+        }
+
+        // 앱 렌더링
+        const root = createRoot(document.getElementById('root'));
+        root.render(h(App));
+    </script>
+</body>
+</html>
